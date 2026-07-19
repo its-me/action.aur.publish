@@ -1,0 +1,66 @@
+name: AUR Publish
+description: Publish a PKGBUILD to its AUR package repository
+author: Sergey Kanafyev
+
+branding:
+  icon: upload
+  color: blue
+
+inputs:
+  ssh-key:
+    description: SSH private key for aur@aur.archlinux.org
+    required: true
+  package-name:
+    description: AUR package name (defaults to the calling repository name with an "aur." prefix stripped)
+    required: false
+    default: ''
+  commit-message:
+    description: Commit message (optional)
+    required: false
+    default: ''
+  git-user-name:
+    description: Git author name used for the AUR commit
+    required: false
+    default: Sergey Kanafyev
+  git-user-email:
+    description: Git author email used for the AUR commit
+    required: false
+    default: sergeykanafyev@gmail.com
+
+runs:
+  using: composite
+  steps:
+    - name: Set up SSH
+      shell: bash
+      env:
+        SSH_KEY: ${{ inputs.ssh-key }}
+      run: |
+        mkdir -p ~/.ssh
+        echo "$SSH_KEY" > ~/.ssh/aur
+        chmod 600 ~/.ssh/aur
+
+    - name: Push to AUR
+      shell: bash
+      env:
+        COMMIT_MSG: ${{ inputs.commit-message }}
+        GIT_SSH_COMMAND: ssh -i ~/.ssh/aur -o StrictHostKeyChecking=no
+        PKG_NAME: ${{ inputs.package-name }}
+        GIT_USER_NAME: ${{ inputs.git-user-name }}
+        GIT_USER_EMAIL: ${{ inputs.git-user-email }}
+        REPO_NAME: ${{ github.event.repository.name }}
+      run: |
+        _pkg="${PKG_NAME:-${REPO_NAME#aur.}}"
+        git config --global user.name "$GIT_USER_NAME"
+        git config --global user.email "$GIT_USER_EMAIL"
+        git clone "ssh://aur@aur.archlinux.org/${_pkg}.git" ~/aur
+        rsync -rv --exclude='.github' --exclude='.git' . ~/aur/
+        cd ~/aur
+        git add .
+        if git diff --staged --quiet; then
+          echo "AUR is already up to date"
+          exit 0
+        fi
+        _ver=$(grep '^pkgver=' PKGBUILD | cut -d= -f2)
+        _rel=$(grep '^pkgrel=' PKGBUILD | cut -d= -f2)
+        git commit -m "${COMMIT_MSG:-update to ${_ver}-${_rel}}"
+        git push
