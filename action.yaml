@@ -7,6 +7,10 @@ branding:
   color: blue
 
 inputs:
+  path:
+    description: Directory containing the PKGBUILD to publish
+    required: false
+    default: '.'
   ssh-key:
     description: SSH private key for aur@aur.archlinux.org
     required: true
@@ -41,12 +45,14 @@ runs:
 
     - name: Regenerate .SRCINFO
       shell: bash
+      working-directory: ${{ inputs.path }}
       run: |
         docker run --rm -v "$PWD:/pkg" -w /pkg ghcr.io/its-me/archlinux:builder \
           su builder -c "makepkg --printsrcinfo" > .SRCINFO
 
     - name: Push to AUR
       shell: bash
+      working-directory: ${{ inputs.path }}
       env:
         COMMIT_MSG: ${{ inputs.commit-message }}
         GIT_SSH_COMMAND: ssh -i ~/.ssh/aur -o StrictHostKeyChecking=no

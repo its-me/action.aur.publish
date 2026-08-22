@@ -11,9 +11,12 @@ Pushes the contents of an AUR package repository to its corresponding package re
 ```yaml
 - uses: its-me/action.aur.publish@v0
   with:
+    path: release
     ssh-key: ${{ secrets.AUR_SSH_KEY }}
     commit-message: ${{ github.event.inputs.commit_message }}
 ```
+
+`path` defaults to `.` and only needs to be set when the `PKGBUILD` lives in a subdirectory, e.g. a repo hosting more than one package.
 
 ## License
 
