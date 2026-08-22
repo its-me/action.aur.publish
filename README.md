@@ -18,6 +18,8 @@ Pushes the contents of an AUR package repository to its corresponding package re
 
 `path` defaults to `.` and only needs to be set when the `PKGBUILD` lives in a subdirectory, e.g. a repo hosting more than one package.
 
+`destination` defaults to the AUR SSH URL for the resolved package name (`ssh://aur@aur.archlinux.org/<package-name>.git`) and only needs to be set to publish somewhere else, e.g. a fake remote for local testing.
+
 ## License
 
 [MIT](LICENSE)

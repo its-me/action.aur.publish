@@ -18,6 +18,10 @@ inputs:
     description: AUR package name (defaults to the calling repository name with an "aur." prefix stripped)
     required: false
     default: ''
+  destination:
+    description: Git remote URL to push to (defaults to the AUR SSH URL for the resolved package name)
+    required: false
+    default: ''
   commit-message:
     description: Commit message (optional)
     required: false
@@ -57,14 +61,16 @@ runs:
         COMMIT_MSG: ${{ inputs.commit-message }}
         GIT_SSH_COMMAND: ssh -i ~/.ssh/aur -o StrictHostKeyChecking=no
         PKG_NAME: ${{ inputs.package-name }}
+        DESTINATION: ${{ inputs.destination }}
         GIT_USER_NAME: ${{ inputs.git-user-name }}
         GIT_USER_EMAIL: ${{ inputs.git-user-email }}
         REPO_NAME: ${{ github.event.repository.name }}
       run: |
         _pkg="${PKG_NAME:-${REPO_NAME#aur.}}"
+        _dest="${DESTINATION:-ssh://aur@aur.archlinux.org/${_pkg}.git}"
         git config --global user.name "$GIT_USER_NAME"
         git config --global user.email "$GIT_USER_EMAIL"
-        git clone "ssh://aur@aur.archlinux.org/${_pkg}.git" ~/aur
+        git clone "$_dest" ~/aur
         rsync -rv --exclude='.github' --exclude='.git' --exclude='LICENSE' --exclude='README.md' . ~/aur/
         cd ~/aur
         git add .
