@@ -11,6 +11,7 @@ export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o StrictHostKeyChecking=no"
 echo "::endgroup::"
 
 echo "::group::Regenerate .SRCINFO"
+chown -R builder .
 su builder -c "makepkg --printsrcinfo" > .SRCINFO
 echo "::endgroup::"
 
