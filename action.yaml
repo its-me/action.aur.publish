@@ -39,6 +39,12 @@ runs:
         echo "$SSH_KEY" > ~/.ssh/aur
         chmod 600 ~/.ssh/aur
 
+    - name: Regenerate .SRCINFO
+      shell: bash
+      run: |
+        docker run --rm -v "$PWD:/pkg" -w /pkg ghcr.io/its-me/archlinux:builder \
+          su builder -c "makepkg --printsrcinfo" > .SRCINFO
+
     - name: Push to AUR
       shell: bash
       env:
