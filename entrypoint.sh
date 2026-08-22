@@ -15,7 +15,8 @@ su builder -c "makepkg --printsrcinfo" > .SRCINFO
 echo "::endgroup::"
 
 echo "::group::Push to AUR"
-_pkg="${PKG_NAME:-${REPO_NAME#aur.}}"
+_repo_name="${GITHUB_REPOSITORY##*/}"
+_pkg="${PKG_NAME:-${_repo_name#aur.}}"
 _dest="${DESTINATION:-ssh://aur@aur.archlinux.org/${_pkg}.git}"
 git config --global user.name "$GIT_USER_NAME"
 git config --global user.email "$GIT_USER_EMAIL"
