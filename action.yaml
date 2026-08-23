@@ -22,6 +22,17 @@ inputs:
     description: Git remote URL to push to (defaults to the AUR SSH URL for the resolved package name)
     required: false
     default: ''
+  strict-host-checking:
+    description: Verify the destination's SSH host key against known-fingerprints before pushing
+    required: false
+    default: 'true'
+  known-fingerprints:
+    description: Expected SSH host key fingerprints for the destination host, one per line (defaults to the fingerprints published at https://aur.archlinux.org/)
+    required: false
+    default: |
+      SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4
+      SHA256:uTa/0PndEgPZTf76e1DFqXKJEXKsn7m9ivhLQtzGOCI
+      SHA256:5s5cIyReIfNNVGRFdDbe3hdYiI5OelHGpw2rOUud3Q8
   commit-message:
     description: Commit message (optional)
     required: false
@@ -43,6 +54,8 @@ runs:
     SSH_KEY: ${{ inputs.ssh-key }}
     PKG_NAME: ${{ inputs.package-name }}
     DESTINATION: ${{ inputs.destination }}
+    STRICT_HOST_CHECKING: ${{ inputs.strict-host-checking }}
+    KNOWN_FINGERPRINTS: ${{ inputs.known-fingerprints }}
     COMMIT_MSG: ${{ inputs.commit-message }}
     GIT_USER_NAME: ${{ inputs.git-user-name }}
     GIT_USER_EMAIL: ${{ inputs.git-user-email }}
