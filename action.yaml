@@ -15,9 +15,13 @@ inputs:
     description: SSH private key for aur@aur.archlinux.org
     required: true
   package-name:
-    description: AUR package name (defaults to the calling repository name with an "aur." prefix stripped)
+    description: AUR package name (defaults to the calling repository name with repo-prefix stripped)
     required: false
     default: ''
+  repo-prefix:
+    description: Prefix stripped from the calling repository name to derive the default package name
+    required: false
+    default: 'aur.'
   destination:
     description: Git remote URL to push to (defaults to the AUR SSH URL for the resolved package name)
     required: false
@@ -53,6 +57,7 @@ runs:
     PKG_PATH: ${{ inputs.path }}
     SSH_KEY: ${{ inputs.ssh-key }}
     PKG_NAME: ${{ inputs.package-name }}
+    REPO_PREFIX: ${{ inputs.repo-prefix }}
     DESTINATION: ${{ inputs.destination }}
     STRICT_HOST_CHECKING: ${{ inputs.strict-host-checking }}
     KNOWN_FINGERPRINTS: ${{ inputs.known-fingerprints }}

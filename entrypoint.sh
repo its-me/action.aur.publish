@@ -4,7 +4,7 @@ set -e
 cd "${GITHUB_WORKSPACE}/${PKG_PATH}"
 
 _repo_name="${GITHUB_REPOSITORY##*/}"
-_pkg="${PKG_NAME:-${_repo_name#aur.}}"
+_pkg="${PKG_NAME:-${_repo_name#$REPO_PREFIX}}"
 _dest="${DESTINATION:-ssh://aur@aur.archlinux.org/${_pkg}.git}"
 _host=$(echo "$_dest" | sed -E 's#^[a-zA-Z0-9+.-]+://[^@/]*@?([^/:]+).*#\1#')
 
