@@ -1,4 +1,4 @@
-name: AUR Publish
+name: AUR Package Publish
 description: Publish a PKGBUILD to its AUR package repository
 author: Sergey Kanafyev
 

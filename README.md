@@ -1,4 +1,4 @@
-# AUR Publish
+# AUR Package Publish
 
 Custom Action for publishing AUR packages.
 
